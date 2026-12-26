@@ -70,7 +70,7 @@ namespace System.IO {
 			if (path == null)
 				return null;
 
-			if (path.IndexOfAny (InvalidPathChars) != -1)
+			if (path.IndexOf ('\0') != -1)
 				throw new ArgumentException ("Illegal characters in path.");
 
 			int iExt = findExtension (path);
@@ -110,10 +110,10 @@ namespace System.IO {
 			if (path2.Length == 0)
 				return path1;
 
-			if (path1.IndexOfAny (InvalidPathChars) != -1)
+			if (path1.IndexOf ('\0') != -1)
 				throw new ArgumentException ("Illegal characters in path.");
 
-			if (path2.IndexOfAny (InvalidPathChars) != -1)
+			if (path2.IndexOf ('\0') != -1)
 				throw new ArgumentException ("Illegal characters in path.");
 
 			//TODO???: UNC names
@@ -213,10 +213,10 @@ namespace System.IO {
 			if (path.Trim ().Length == 0)
 				throw new ArgumentException ("Argument string consists of whitespace characters only.");
 
-			if (path.IndexOfAny (System.IO.Path.InvalidPathChars) > -1)
+			if (path.IndexOf ('\0') > -1)
 				throw new ArgumentException ("Path contains invalid characters");
 
-			int nLast = path.LastIndexOfAny (PathSeparatorChars);
+			int nLast = (DirectorySeparatorChar == AltDirectorySeparatorChar && DirectorySeparatorChar == VolumeSeparatorChar ? path.LastIndexOf (DirectorySeparatorChar) : path.LastIndexOfAny (PathSeparatorChars));
 			if (nLast == 0)
 				nLast++;
 
@@ -251,7 +251,7 @@ namespace System.IO {
 			if (path == null)
 				return null;
 
-			if (path.IndexOfAny (InvalidPathChars) != -1)
+			if (path.IndexOf ('\0') != -1)
 				throw new ArgumentException ("Illegal characters in path.");
 
 			int iExt = findExtension (path);
@@ -269,10 +269,10 @@ namespace System.IO {
 			if (path == null || path.Length == 0)
 				return path;
 
-			if (path.IndexOfAny (InvalidPathChars) != -1)
+			if (path.IndexOf ('\0') != -1)
 				throw new ArgumentException ("Illegal characters in path.");
 
-			int nLast = path.LastIndexOfAny (PathSeparatorChars);
+			int nLast = (DirectorySeparatorChar == AltDirectorySeparatorChar && DirectorySeparatorChar == VolumeSeparatorChar ? path.LastIndexOf (DirectorySeparatorChar) : path.LastIndexOfAny (PathSeparatorChars));
 			if (nLast >= 0)
 				return path.Substring (nLast + 1);
 
@@ -541,7 +541,7 @@ namespace System.IO {
 			if (path == null || path.Trim ().Length == 0)
 				return false;
 
-			if (path.IndexOfAny (InvalidPathChars) != -1)
+			if (path.IndexOf ('\0') != -1)
 				throw new ArgumentException ("Illegal characters in path.");
 
 			int pos = findExtension (path);
@@ -564,7 +564,7 @@ namespace System.IO {
 			if (path == null || path.Length == 0)
 				return false;
 
-			if (path.IndexOfAny (InvalidPathChars) != -1)
+			if (path.IndexOf ('\0') != -1)
 				throw new ArgumentException ("Illegal characters in path.");
 			return IsPathRooted (path.AsSpan());
 		}
@@ -629,7 +629,7 @@ namespace System.IO {
 			// start or -1 if no valid extension
 			if (path != null){
 				int iLastDot = path.LastIndexOf ('.');
-				int iLastSep = path.LastIndexOfAny ( PathSeparatorChars );
+				int iLastSep = (DirectorySeparatorChar == AltDirectorySeparatorChar && DirectorySeparatorChar == VolumeSeparatorChar ? path.LastIndexOf (DirectorySeparatorChar) : path.LastIndexOfAny ( PathSeparatorChars ));
 
 				if (iLastDot > iLastSep)
 					return iLastDot;
@@ -798,13 +798,13 @@ namespace System.IO {
 				return false;
 
 			// check that everything up to the last separator match
-			int slast = subset.LastIndexOfAny (PathSeparatorChars);
+			int slast = (DirectorySeparatorChar == AltDirectorySeparatorChar && DirectorySeparatorChar == VolumeSeparatorChar ? subset.LastIndexOf (DirectorySeparatorChar) : subset.LastIndexOfAny (PathSeparatorChars));
 			if (String.Compare (subset, 0, path, 0, slast) != 0)
 				return false;
 
 			slast++;
 			// then check if the last segment is identical
-			int plast = path.IndexOfAny (PathSeparatorChars, slast);
+			int plast = (DirectorySeparatorChar == AltDirectorySeparatorChar && DirectorySeparatorChar == VolumeSeparatorChar ? path.IndexOf (DirectorySeparatorChar, slast) : path.IndexOfAny (PathSeparatorChars, slast));
 			if (plast >= slast) {
 				return String.Compare (subset, slast, path, slast, path.Length - plast) == 0;
 			}
@@ -831,7 +831,7 @@ namespace System.IO {
 					throw new ArgumentNullException ("One of the paths contains a null value", "paths");
 				if (s.Length == 0)
 					continue;
-				if (s.IndexOfAny (InvalidPathChars) != -1)
+				if (s.IndexOf ('\0') != -1)
 					throw new ArgumentException ("Illegal characters in path.");
 
 				if (need_sep) {
@@ -899,7 +899,7 @@ namespace System.IO {
 				throw new ArgumentNullException (parameterName);
 			if (String.IsNullOrWhiteSpace (path))
 				throw new ArgumentException (Locale.GetText ("Path is empty"));
-			if (path.IndexOfAny (Path.InvalidPathChars) != -1)
+			if (path.IndexOf ('\0') != -1)
 				throw new ArgumentException (Locale.GetText ("Path contains invalid chars"));
 #if WIN_PLATFORM
 			if (Environment.IsRunningOnWindows) {

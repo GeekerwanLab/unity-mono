@@ -3347,8 +3347,10 @@ mono_jit_runtime_invoke (MonoMethod *method, void *obj, void **params, MonoObjec
 	 * the helper method in System.Object and not the target class.
 	 */
 	if (!mono_runtime_class_init_full (info->vtable, error)) {
-		if (exc)
+		if (exc) {
 			*exc = (MonoObject*) mono_error_convert_to_exception (error);
+			error_init (error);
+		}
 		return NULL;
 	}
 

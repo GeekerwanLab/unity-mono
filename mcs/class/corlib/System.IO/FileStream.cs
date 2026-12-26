@@ -184,7 +184,7 @@ namespace System.IO
 				throw new ArgumentOutOfRangeException ("share", "Enum value was out of legal range.");
 			}
 
-			if (path.IndexOfAny (Path.InvalidPathChars) != -1) {
+			if (path.IndexOf ('\0') != -1) {
 				throw new ArgumentException ("Name has invalid chars");
 			}
 

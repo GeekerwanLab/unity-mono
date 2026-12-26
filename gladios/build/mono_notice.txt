@@ -1,0 +1,12 @@
+Unity Mono and base class library, from Unity-Technologies/mono
+revision 4b21e5d607ddff5f77c71f2896d6f6ce61f6ea5f.
+Built for iOS with dynamic compilation disabled. The sources were adapted
+for current SDK declarations, assembly resolution, error propagation,
+interpreter stack tracing during collection, static interpreter tables and Unix path validation.
+The mobile interpreter uses the full Boehm collector.
+The framework is built from open-source inputs.
+See the accompanying licenses and third-party notices.
+Boehm GC from Unity-Technologies/bdwgc revision adbb5d9f63daa742274e67a9c95db3c91d39b1f3
+with libatomic_ops 7e44a3b8dcf457207d6394e4e52e327189155e4f.
+CoreFX from mono/corefx revision 5b4edb9b0a721aed60c9c8ddeed441bdd7451e42.
+CoreRT from mono/corert revision 11136ad55767485063226be08cfbd32ed574ca43.

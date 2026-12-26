@@ -9,7 +9,7 @@ namespace System.IO
 
 		public static bool HasIllegalCharacters (string path, bool checkAdditional)
 		{
-			return path.IndexOfAny (Path.InvalidPathChars) != -1;
+			return path.IndexOf ('\0') != -1;
 		}
 	}
 }

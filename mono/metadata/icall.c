@@ -9750,6 +9750,7 @@ ICALL_SIGS
 	0,			/* has_type_parameters */ \
 },  /* possible gap here, depending on MONO_ZERO_LEN_ARRAY */ \
     { ICALL_SIG_TYPES (n, types) } }, /* params and ret */
+#define ICALL_SIG_TYPE__Bool ICALL_SIG_TYPE_bool
 ICALL_SIGS
 };
 

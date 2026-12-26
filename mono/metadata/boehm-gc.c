@@ -801,6 +801,39 @@ GC_roots_proc (word* addr, mse* mark_stack_ptr,	mse* mark_stack_limit, word env)
 	return mark_stack_ptr;
 }
 
+/* Included in the bundled Unity Mono Boehm adapter. No allocation or locks
+ * during marking. Group adjacent live slots into ranges, including fragments
+ * used for frame data, without scanning unwound frames or empty capacity. */
+static void (*interp_mark) (gpointer, GcScanFunc, gpointer, gboolean);
+
+typedef struct {
+	gpointer *first;
+	gpointer *past;
+} InterpRoots;
+
+static void
+mark_interp_slot (gpointer *slot, gpointer user_data)
+{
+	InterpRoots *range = (InterpRoots *)user_data;
+	if (slot != range->past) {
+		if (range->first)
+			GC_push_all_eager (range->first, range->past);
+		range->first = slot;
+	}
+	range->past = slot + 1;
+}
+
+static void
+push_interpreter_roots (MonoThreadInfo *info)
+{
+	if (interp_mark) {
+		InterpRoots range = { NULL, NULL };
+		interp_mark (info, mark_interp_slot, &range, FALSE);
+		if (range.first)
+			GC_push_all_eager (range.first, range.past);
+	}
+}
+
 static void
 mono_push_other_roots (void)
 {
@@ -813,6 +846,7 @@ mono_push_other_roots (void)
 		HandleStack* stack = info->handle_stack;
 		if (stack)
 			push_handle_stack (stack);
+		push_interpreter_roots (info);
 	} FOREACH_THREAD_END
 	GC_push_all (&ephemeron_list, &ephemeron_list + 1);
 	if (default_push_other_roots)
@@ -1411,6 +1445,7 @@ mono_gc_get_bitmap_for_descr (void *descr, int *numbits)
 void
 mono_gc_set_gc_callbacks (MonoGCCallbacks *callbacks)
 {
+	interp_mark = callbacks->interp_mark_func;
 }
 
 void
